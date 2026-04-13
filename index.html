@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Contador de Dias · Categorias Personalizáveis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #f4f7fc;
+            --card-bg: #ffffff;
+            --text-color: #1e2a3e;
+            --text-secondary: #4b5563;
+            --primary-color: #2563eb;
+            --danger-color: #dc2626;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+            --border-radius: 1rem;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --primary-color: #818cf8;
+        }
+
+        .high-contrast {
+            --bg-color: #000000;
+            --card-bg: #111111;
+            --text-color: #ffffff;
+            --text-secondary: #ffff00;
+            --primary-color: #ffff00;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .datetime {
+            background: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-icon {
+            background: var(--bg-color);
+            border: 1px solid var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 2rem;
+            cursor: pointer;
+            border: none;
+            color: var(--text-color);
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--text-secondary);
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        button {
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 2rem;
+            border: none;
+            font-weight: 600;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            border-left: 5px solid;
+            box-shadow: var(--shadow);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .event-days {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .reminder-badge {
+            display: inline-block;
+            background: var(--warning-color);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger { background: var(--danger-color); }
+        .btn-warning { background: var(--warning-color); color: #000; }
+        .btn-success { background: var(--success-color); }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-box {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--border-radius);
+        }
+
+        canvas { max-height: 250px; width: 100% !important; }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .category-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--text-color);
+        }
+
+        .hidden { display: none; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 2rem;
+            z-index: 1000;
+            animation: fadeInOut 3s forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(100%); }
+            15% { opacity: 1; transform: translateX(0); }
+            85% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100%); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .event-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="datetime">
+            <i class="fas fa-calendar"></i> <span id="current-time">--:--:--</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-icon" id="accessibility-btn"><i class="fas fa-universal-access"></i></button>
+            <button class="btn-icon" id="lock-btn"><i class="fas fa-lock"></i></button>
+            <button class="btn-icon" id="dark-mode-btn"><i class="fas fa-moon"></i></button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" data-tab="events"><i class="fas fa-list"></i> Eventos</button>
+        <button class="tab" data-tab="charts"><i class="fas fa-chart-line"></i> Gráficos</button>
+        <button class="tab" data-tab="settings"><i class="fas fa-cog"></i> Configurações</button>
+    </div>
+
+    <!-- Aba Eventos -->
+    <div id="events-tab">
+        <div class="card">
+            <h2><i class="fas fa-plus"></i> Novo Evento</h2>
+            <form id="event-form">
+                <div class="form-grid">
+                    <div>
+                        <label>Nome do evento *</label>
+                        <input type="text" id="event-name" required placeholder="Ex: Aniversário">
+                    </div>
+                    <div>
+                        <label>Data inicial *</label>
+                        <input type="date" id="event-date" required>
+                    </div>
+                    <div>
+                        <label>Categoria</label>
+                        <select id="event-category"></select>
+                    </div>
+                    <div>
+                        <label>Recorrência</label>
+                        <select id="event-recurrence">
+                            <option value="none">Não recorrente</option>
+                            <option value="daily">Diário</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="monthly">Mensal</option>
+                            <option value="yearly">Anual</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Lembretes (dias, separados por vírgula)</label>
+                        <input type="text" id="event-reminders" placeholder="Ex: 7,3,1">
+                    </div>
+                    <div>
+                        <label>Horário do lembrete</label>
+                        <input type="time" id="event-time" value="09:00">
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button type="submit"><i class="fas fa-save"></i> Salvar Evento</button>
+                    <button type="button" id="clear-form" style="background: gray;">Limpar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                <input type="text" id="search-events" placeholder="🔍 Buscar eventos..." style="flex:1;">
+                <select id="filter-category"></select>
+                <select id="sort-events">
+                    <option value="order">Ordem padrão</option>
+                    <option value="newest">Mais recente</option>
+                    <option value="oldest">Mais antigo</option>
+                    <option value="most-days">Mais dias</option>
+                </select>
+            </div>
+            <div id="events-container" class="event-list"></div>
+        </div>
+    </div>
+
+    <!-- Aba Gráficos -->
+    <div id="charts-tab" class="hidden">
+        <div class="charts-grid">
+            <div class="chart-box">
+                <h3>📈 Evolução dos Dias</h3>
+                <canvas id="line-chart"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3>🥧 Distribuição por Categoria</h3>
+                <canvas id="pie-chart"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3>📊 Eventos por Mês</h3>
+                <canvas id="bar-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aba Configurações -->
+    <div id="settings-tab" class="hidden">
+        <div class="card">
+            <h3>🏷️ Categorias Personalizadas</h3>
+            <div id="categories-list"></div>
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="new-category-name" placeholder="Nome da nova categoria" style="flex:1;">
+                <input type="color" id="new-category-color" value="#2563eb">
+                <button id="add-category-btn"><i class="fas fa-plus"></i> Adicionar</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🔐 Segurança</h3>
+            <label>
+                <input type="checkbox" id="pin-toggle"> Proteger com PIN (4 dígitos)
+            </label>
+            <div id="pin-config" class="hidden" style="margin-top: 10px;">
+                <input type="password" id="pin-input" maxlength="4" placeholder="Digite o PIN">
+                <button id="save-pin">Salvar PIN</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>♿ Acessibilidade</h3>
+            <label><input type="checkbox" id="contrast-toggle"> Alto Contraste</label>
+        </div>
+
+        <div class="card">
+            <h3>💾 Backup</h3>
+            <button id="export-btn"><i class="fas fa-download"></i> Exportar Dados</button>
+            <button id="import-btn"><i class="fas fa-upload"></i> Importar Dados</button>
+            <input type="file" id="import-file" accept=".json" style="display:none;">
+            <button id="reset-btn" style="background: var(--danger-color); margin-top: 10px;">⚠️ Resetar Todos os Dados</button>
+        </div>
+    </div>
+</div>
+
+<audio id="alarm-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRl9vT1JXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhAAADQADw/v///w8A/gAA8P//DwD+AAzw//8PMAAIAP///w8AAAgA//8PAAAIDQD+/w8PAAwAAAD/DwAAAgA8//8PMwAIAP///w8AAAgAAP///w8AAAkA//8PAAAAAwAAAP8P" type="audio/wav">
+</audio>
+
+<script>
+    // ==================== CONFIGURAÇÕES INICIAIS ====================
+    let events = [];
+    let charts = {};
+    let categories = [];
+    
+    // Categorias padrão
+    const defaultCategories = [
+        { name: "Trabalho", color: "#3b82f6", icon: "💼" },
+        { name: "Pessoal", color: "#10b981", icon: "🏠" },
+        { name: "Saúde", color: "#ef4444", icon: "💚" },
+        { name: "Estudos", color: "#f59e0b", icon: "📚" },
+        { name: "Lazer", color: "#8b5cf6", icon: "🎮" }
+    ];
+    
+    // Carregar categorias
+    function loadCategories() {
+        const saved = localStorage.getItem('custom_categories');
+        if (saved) {
+            categories = JSON.parse(saved);
+        } else {
+            categories = [...defaultCategories];
+        }
+        updateCategorySelects();
+        renderCategoriesList();
+    }
+    
+    function saveCategories() {
+        localStorage.setItem('custom_categories', JSON.stringify(categories));
+        updateCategorySelects();
+        renderCategoriesList();
+        renderEvents();
+        updateCharts();
+    }
+    
+    function updateCategorySelects() {
+        const eventCatSelect = document.getElementById('event-category');
+        const filterCatSelect = document.getElementById('filter-category');
+        
+        if (eventCatSelect) {
+            eventCatSelect.innerHTML = categories.map(cat => 
+                `<option value="${cat.name}" style="color:${cat.color}">${cat.icon || '📌'} ${cat.name}</option>`
+            ).join('');
+        }
+        
+        if (filterCatSelect) {
+            filterCatSelect.innerHTML = '<option value="all">📋 Todas categorias</option>' + 
+                categories.map(cat => 
+                    `<option value="${cat.name}">${cat.icon || '📌'} ${cat.name}</option>`
+                ).join('');
+        }
+    }
+    
+    function renderCategoriesList() {
+        const container = document.getElementById('categories-list');
+        if (!container) return;
+        
+        if (categories.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:20px;">Nenhuma categoria personalizada</div>';
+            return;
+        }
+        
+        container.innerHTML = categories.map((cat, index) => `
+            <div class="category-item">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="category-color" style="background: ${cat.color}"></div>
+                    <span>${cat.icon || '📌'} ${cat.name}</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-small edit-category" data-index="${index}"><i class="fas fa-edit"></i></button>
+                    ${index >= defaultCategories.length ? `<button class="btn-small btn-danger delete-category" data-index="${index}"><i class="fas fa-trash"></i></button>` : ''}
+                </div>
+            </div>
+        `).join('');
+        
+        // Event listeners para editar/deletar categorias
+        document.querySelectorAll('.edit-category').forEach(btn => {
+            btn.onclick = () => editCategory(parseInt(btn.dataset.index));
+        });
+        document.querySelectorAll('.delete-category').forEach(btn => {
+            btn.onclick = () => deleteCategory(parseInt(btn.dataset.index));
+        });
+    }
+    
+    function addCategory() {
+        const nameInput = document.getElementById('new-category-name');
+        const colorInput = document.getElementById('new-category-color');
+        const name = nameInput.value.trim();
+        const color = colorInput.value;
+        
+        if (!name) {
+            showToast('❌ Digite um nome para a categoria');
+            return;
+        }
+        
+        if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+            showToast('❌ Esta categoria já existe');
+            return;
+        }
+        
+        categories.push({ name: name, color: color, icon: "🏷️" });
+        saveCategories();
+        nameInput.value = '';
+        showToast(`✅ Categoria "${name}" adicionada!`);
+    }
+    
+    function editCategory(index) {
+        const cat = categories[index];
+        const newName = prompt('Novo nome:', cat.name);
+        if (newName && newName.trim()) {
+            // Atualizar eventos que usam esta categoria
+            events.forEach(event => {
+                if (event.category === cat.name) {
+                    event.category = newName.trim();
+                }
+            });
+            cat.name = newName.trim();
+            saveCategories();
+            saveEvents();
+            renderEvents();
+            showToast(`✏️ Categoria renomeada para "${cat.name}"`);
+        }
+    }
+    
+    function deleteCategory(index) {
+        const cat = categories[index];
+        if (confirm(`Tem certeza que deseja excluir a categoria "${cat.name}"?`)) {
+            // Mover eventos para "Outros"
+            events.forEach(event => {
+                if (event.category === cat.name) {
+                    event.category = "Outros";
+                }
+            });
+            categories.splice(index, 1);
+            saveCategories();
+            saveEvents();
+            renderEvents();
+            updateCharts();
+            showToast(`🗑️ Categoria "${cat.name}" removida`);
+        }
+    }
+    
+    // ==================== FUNÇÃO CORRIGIDA PARA DATA ====================
+    function parseLocalDate(dateString) {
+        // Converte YYYY-MM-DD para Date sem fuso horário
+        const [year, month, day] = dateString.split('-');
+        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    }
+    
+    function formatLocalDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    
+    function getDaysPassed(event) {
+        if (event.paused && event.pausedDays !== undefined) {
+            return event.pausedDays;
+        }
+        
+        const start = parseLocalDate(event.startDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        let days = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+        if (days < 0) days = 0;
+        
+        // Recorrência
+        if (event.recurrence && event.recurrence !== 'none') {
+            let cycleDays = event.recurrence === 'daily' ? 1 : 
+                           event.recurrence === 'weekly' ? 7 : 
+                           event.recurrence === 'monthly' ? 30 : 365;
+            
+            if (days >= cycleDays) {
+                const cycles = Math.floor(days / cycleDays);
+                event.cycleCount = (event.cycleCount || 0) + cycles;
+                
+                // Avançar a data
+                const newStart = parseLocalDate(event.startDate);
+                newStart.setDate(newStart.getDate() + (cycles * cycleDays));
+                event.startDate = formatLocalDate(newStart);
+                
+                days = days % cycleDays;
+                if (days === 0) days = cycleDays;
+                saveEvents();
+                renderEvents();
+                updateCharts();
+                showToast(`🔄 "${event.name}" completou ${cycles} ciclo(s)!`);
+            }
+        }
+        
+        return days;
+    }
+    
+    // ==================== STORAGE ====================
+    function loadEvents() {
+        const saved = localStorage.getItem('events_v3');
+        if (saved) {
+            events = JSON.parse(saved);
+            events.forEach(e => {
+                if (e.paused === undefined) e.paused = false;
+                if (e.reminders === undefined) e.reminders = [];
+                if (e.cycleCount === undefined) e.cycleCount = 0;
+                if (e.order === undefined) e.order = 0;
+            });
+        } else {
+            events = [];
+        }
+        renderEvents();
+        updateCharts();
+    }
+    
+    function saveEvents() {
+        localStorage.setItem('events_v3', JSON.stringify(events));
+    }
+    
+    // ==================== LEMBRETES ====================
+    function checkReminders() {
+        const now = new Date();
+        const currentTime = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        let triggered = false;
+        
+        events.forEach(event => {
+            if (event.reminders && event.reminders.length > 0) {
+                const days = getDaysPassed(event);
+                const reminderTime = event.reminderTime || '09:00';
+                
+                event.reminders.forEach(reminder => {
+                    if (!reminder.triggered && days >= reminder.days && currentTime >= reminderTime) {
+                        reminder.triggered = true;
+                        triggered = true;
+                        
+                        const audio = document.getElementById('alarm-sound');
+                        audio.play().catch(e => console.log('Audio não pode tocar automaticamente'));
+                        
+                        showToast(`🔔 ${reminder.message || 'Lembrete!'} - ${event.name}`);
+                        
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(event.name, { body: reminder.message || 'Hora do lembrete!' });
+                        }
+                    }
+                });
+            }
+        });
+        
+        if (triggered) {
+            saveEvents();
+            renderEvents();
+        }
+    }
+    
+    // ==================== RENDERIZAÇÃO ====================
+    function renderEvents() {
+        const container = document.getElementById('events-container');
+        if (!container) return;
+        
+        let filtered = [...events];
+        
+        const search = document.getElementById('search-events')?.value.toLowerCase();
+        if (search) {
+            filtered = filtered.filter(e => e.name.toLowerCase().includes(search));
+        }
+        
+        const category = document.getElementById('filter-category')?.value;
+        if (category && category !== 'all') {
+            filtered = filtered.filter(e => e.category === category);
+        }
+        
+        const sort = document.getElementById('sort-events')?.value;
+        if (sort === 'newest') {
+            filtered.sort((a, b) => parseLocalDate(b.startDate) - parseLocalDate(a.startDate));
+        } else if (sort === 'oldest') {
+            filtered.sort((a, b) => parseLocalDate(a.startDate) - parseLocalDate(b.startDate));
+        } else if (sort === 'most-days') {
+            filtered.sort((a, b) => getDaysPassed(b) - getDaysPassed(a));
+        } else {
+            filtered.sort((a, b) => (a.order || 0) - (b.order || 0));
+        }
+        
+        if (filtered.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px;">📭 Nenhum evento cadastrado</div>';
+            return;
+        }
+        
+        // Buscar cor da categoria
+        const getCategoryColor = (catName) => {
+            const cat = categories.find(c => c.name === catName);
+            return cat ? cat.color : '#2563eb';
+        };
+        
+        const getCategoryIcon = (catName) => {
+            const cat = categories.find(c => c.name === catName);
+            return cat ? (cat.icon || '📌') : '📌';
+        };
+        
+        container.innerHTML = filtered.map(event => {
+            const days = getDaysPassed(event);
+            const color = getCategoryColor(event.category);
+            const catIcon = getCategoryIcon(event.category);
+            
+            let progressHtml = '';
+            if (event.reminders && event.reminders.length > 0 && event.recurrence !== 'none') {
+                const target = event.reminders[0].days;
+                const percent = Math.min(100, (days / target) * 100);
+                progressHtml = `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percent}%; background: ${color}"></div>
+                    </div>
+                    <div style="font-size: 0.75rem;">📊 Progresso: ${days}/${target} dias (${Math.round(percent)}%)</div>
+                `;
+            }
+            
+            let remindersHtml = '';
+            if (event.reminders && event.reminders.length > 0) {
+                remindersHtml = `<div style="font-size:0.7rem; margin-top:5px;">🔔 Lembretes: ${event.reminders.map(r => `${r.days}d${r.triggered ? '✓' : ''}`).join(', ')} ${event.reminderTime ? `às ${event.reminderTime}` : ''}</div>`;
+            }
+            
+            const recurrenceText = {
+                'daily': '🔄 Diário',
+                'weekly': '🔄 Semanal',
+                'monthly': '🔄 Mensal',
+                'yearly': '🔄 Anual',
+                'none': ''
+            }[event.recurrence];
+            
+            // Formatar data corretamente
+            const startDateObj = parseLocalDate(event.startDate);
+            const formattedDate = startDateObj.toLocaleDateString('pt-BR');
+            
+            return `
+                <div class="event-card" style="border-left-color: ${color}" data-id="${event.id}">
+                    <div class="event-header">
+                        <div>
+                            <span class="event-title">${escapeHtml(event.name)}</span>
+                            <span class="reminder-badge" style="background:${color}20; color:${color};">${catIcon} ${event.category}</span>
+                            ${recurrenceText ? `<span class="reminder-badge">${recurrenceText}</span>` : ''}
+                            ${event.cycleCount > 0 ? `<span class="reminder-badge" style="background:var(--success-color);">${event.cycleCount} ciclos</span>` : ''}
+                            ${event.paused ? `<span class="reminder-badge" style="background:orange;">⏸ Pausado</span>` : ''}
+                            <div style="font-size:0.8rem; color:var(--text-secondary);">📅 ${formattedDate}</div>
+                        </div>
+                        <div class="event-days">${days} <span style="font-size:0.8rem;">dias</span></div>
+                    </div>
+                    ${progressHtml}
+                    ${remindersHtml}
+                    <div class="btn-group">
+                        ${event.recurrence === 'none' && !event.paused ? `<button class="btn-small btn-warning pause-btn" data-id="${event.id}"><i class="fas fa-pause"></i> Pausar</button>` : ''}
+                        ${event.paused ? `<button class="btn-small btn-success resume-btn" data-id="${event.id}"><i class="fas fa-play"></i> Retomar</button>` : ''}
+                        <button class="btn-small edit-btn" data-id="${event.id}"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-small btn-danger delete-btn" data-id="${event.id}"><i class="fas fa-trash"></i> Excluir</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        document.querySelectorAll('.pause-btn').forEach(btn => {
+            btn.onclick = () => pauseEvent(btn.dataset.id);
+        });
+        document.querySelectorAll('.resume-btn').forEach(btn => {
+            btn.onclick = () => resumeEvent(btn.dataset.id);
+        });
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.onclick = () => editEvent(btn.dataset.id);
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.onclick = () => deleteEvent(btn.dataset.id);
+        });
+    }
+    
+    function pauseEvent(id) {
+        const event = events.find(e => e.id === id);
+        if (event && !event.paused) {
+            event.paused = true;
+            event.pausedDays = getDaysPassed(event);
+            saveEvents();
+            renderEvents();
+            showToast(`⏸️ "${event.name}" pausado em ${event.pausedDays} dias`);
+        }
+    }
+    
+    function resumeEvent(id) {
+        const event = events.find(e => e.id === id);
+        if (event && event.paused) {
+            event.paused = false;
+            delete event.pausedDays;
+            saveEvents();
+            renderEvents();
+            showToast(`▶️ "${event.name}" retomado`);
+        }
+    }
+    
+    function deleteEvent(id) {
+        if (confirm('Tem certeza que deseja excluir este evento?')) {
+            events = events.filter(e => e.id !== id);
+            saveEvents();
+            renderEvents();
+            updateCharts();
+            showToast('🗑️ Evento excluído');
+        }
+    }
+    
+    function editEvent(id) {
+        const event = events.find(e => e.id === id);
+        const newName = prompt('Novo nome:', event.name);
+        if (newName && newName.trim()) {
+            event.name = newName.trim();
+            saveEvents();
+            renderEvents();
+            updateCharts();
+            showToast('✏️ Evento atualizado');
+        }
+    }
+    
+    // ==================== GRÁFICOS ====================
+    function updateCharts() {
+        if (!document.getElementById('line-chart')) return;
+        
+        const daysData = events.map(e => getDaysPassed(e));
+        if (charts.line) charts.line.destroy();
+        charts.line = new Chart(document.getElementById('line-chart'), {
+            type: 'line',
+            data: {
+                labels: events.map(e => e.name.substring(0, 15)),
+                datasets: [{ label: 'Dias', data: daysData, borderColor: '#2563eb', tension: 0.3 }]
+            }
+        });
+        
+        const catCount = {};
+        events.forEach(e => catCount[e.category] = (catCount[e.category] || 0) + 1);
+        if (charts.pie) charts.pie.destroy();
+        const pieColors = Object.keys(catCount).map(catName => {
+            const cat = categories.find(c => c.name === catName);
+            return cat ? cat.color : '#2563eb';
+        });
+        charts.pie = new Chart(document.getElementById('pie-chart'), {
+            type: 'pie',
+            data: {
+                labels: Object.keys(catCount),
+                datasets: [{ data: Object.values(catCount), backgroundColor: pieColors }]
+            }
+        });
+        
+        const monthCount = {};
+        events.forEach(e => {
+            const date = parseLocalDate(e.startDate);
+            const month = date.toLocaleString('pt-BR', { month: 'short' });
+            monthCount[month] = (monthCount[month] || 0) + 1;
+        });
+        if (charts.bar) charts.bar.destroy();
+        charts.bar = new Chart(document.getElementById('bar-chart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(monthCount),
+                datasets: [{ label: 'Eventos', data: Object.values(monthCount), backgroundColor: '#2563eb' }]
+            }
+        });
+    }
+    
+    // ==================== CRIAÇÃO DE EVENTO ====================
+    document.getElementById('event-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('event-name').value.trim();
+        let startDate = document.getElementById('event-date').value;
+        const category = document.getElementById('event-category').value;
+        const recurrence = document.getElementById('event-recurrence').value;
+        const remindersStr = document.getElementById('event-reminders').value;
+        const reminderTime = document.getElementById('event-time').value;
+        
+        if (!name || !startDate) {
+            showToast('❌ Preencha nome e data!');
+            return;
+        }
+        
+        // Garantir que a data seja salva corretamente (já está no formato YYYY-MM-DD)
+        // Não precisa converter, o input date já retorna no formato correto
+        
+        let reminders = [];
+        if (remindersStr) {
+            reminders = remindersStr.split(',').filter(r => r.trim()).map(d => ({
+                days: parseInt(d.trim()),
+                message: `Lembrete para ${name}`,
+                triggered: false
+            }));
+        }
+        
+        const newEvent = {
+            id: Date.now().toString(),
+            name: name,
+            startDate: startDate,
+            category: category,
+            recurrence: recurrence,
+            reminders: reminders,
+            reminderTime: reminderTime,
+            paused: false,
+            cycleCount: 0,
+            order: events.length
+        };
+        
+        events.push(newEvent);
+        saveEvents();
+        renderEvents();
+        updateCharts();
+        
+        document.getElementById('event-name').value = '';
+        document.getElementById('event-date').value = '';
+        document.getElementById('event-reminders').value = '';
+        
+        showToast(`✅ "${name}" criado com sucesso!`);
+    });
+    
+    document.getElementById('clear-form')?.addEventListener('click', () => {
+        document.getElementById('event-form').reset();
+    });
+    
+    // ==================== FILTROS ====================
+    document.getElementById('search-events')?.addEventListener('input', () => renderEvents());
+    document.getElementById('filter-category')?.addEventListener('change', () => renderEvents());
+    document.getElementById('sort-events')?.addEventListener('change', () => renderEvents());
+    
+    // ==================== BACKUP ====================
+    function exportBackup() {
+        const data = JSON.stringify(events, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_eventos_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('💾 Backup exportado!');
+    }
+    
+    function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    events = imported;
+                    saveEvents();
+                    renderEvents();
+                    updateCharts();
+                    showToast(`📀 Backup importado! ${events.length} eventos`);
+                } else {
+                    showToast('❌ Arquivo inválido');
+                }
+            } catch (err) {
+                showToast('❌ Erro ao ler arquivo');
+            }
+        };
+        reader.readAsText(file);
+    }
+    
+    document.getElementById('export-btn')?.addEventListener('click', exportBackup);
+    document.getElementById('import-btn')?.addEventListener('click', () => {
+        document.getElementById('import-file').click();
+    });
+    document.getElementById('import-file')?.addEventListener('change', (e) => {
+        if (e.target.files[0]) importBackup(e.target.files[0]);
+        e.target.value = '';
+    });
+    
+    document.getElementById('reset-btn')?.addEventListener('click', () => {
+        if (confirm('⚠️ ATENÇÃO! Isso irá apagar TODOS os eventos. Continuar?')) {
+            events = [];
+            saveEvents();
+            renderEvents();
+            updateCharts();
+            showToast('🗑️ Todos os dados foram removidos');
+        }
+    });
+    
+    // ==================== SEGURANÇA ====================
+    let isLocked = false;
+    
+    function checkPin() {
+        const pinEnabled = localStorage.getItem('pinEnabled') === 'true';
+        const savedPin = localStorage.getItem('userPin');
+        
+        if (pinEnabled && savedPin && !isLocked) {
+            isLocked = true;
+            const pin = prompt('🔒 Digite o PIN para acessar o app:');
+            if (pin !== savedPin) {
+                alert('PIN incorreto!');
+                document.body.innerHTML = '<div style="text-align:center; padding:50px;"><h1>🔒 App Bloqueado</h1><button onclick="location.reload()">Tentar novamente</button></div>';
+            } else {
+                isLocked = false;
+            }
+        }
+    }
+    
+    document.getElementById('pin-toggle')?.addEventListener('change', (e) => {
+        const config = document.getElementById('pin-config');
+        config.classList.toggle('hidden', !e.target.checked);
+        localStorage.setItem('pinEnabled', e.target.checked);
+    });
+    
+    document.getElementById('save-pin')?.addEventListener('click', () => {
+        const pin = document.getElementById('pin-input').value;
+        if (pin && pin.length === 4 && /^\d+$/.test(pin)) {
+            localStorage.setItem('userPin', pin);
+            showToast('🔐 PIN salvo com sucesso!');
+        } else {
+            showToast('❌ PIN deve ter 4 dígitos numéricos');
+        }
+    });
+    
+    // ==================== ACESSIBILIDADE ====================
+    document.getElementById('contrast-toggle')?.addEventListener('change', (e) => {
+        if (e.target.checked) {
+            document.body.classList.add('high-contrast');
+        } else {
+            document.body.classList.remove('high-contrast');
+        }
+    });
+    
+    // ==================== DARK MODE ====================
+    let isDark = false;
+    document.getElementById('dark-mode-btn')?.addEventListener('click', () => {
+        isDark = !isDark;
+        if (isDark) {
+            document.body.classList.add('dark-mode');
+            document.getElementById('dark-mode-btn').innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+            document.body.classList.remove('dark-mode');
+            document.getElementById('dark-mode-btn').innerHTML = '<i class="fas fa-moon"></i>';
+        }
+    });
+    
+    // ==================== TABS ====================
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            const tabId = tab.dataset.tab;
+            document.getElementById('events-tab').classList.add('hidden');
+            document.getElementById('charts-tab').classList.add('hidden');
+            document.getElementById('settings-tab').classList.add('hidden');
+            
+            document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+            
+            if (tabId === 'charts') {
+                setTimeout(() => updateCharts(), 100);
+            }
+        });
+    });
+    
+    // ==================== RELÓGIO ====================
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('pt-BR');
+        const dateStr = now.toLocaleDateString('pt-BR');
+        document.getElementById('current-time').innerHTML = `${dateStr} ${timeStr}`;
+    }
+    
+    // ==================== TOAST ====================
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // ==================== INICIALIZAÇÃO ====================
+    function init() {
+        loadCategories();
+        loadEvents();
+        updateClock();
+        setInterval(updateClock, 1000);
+        setInterval(checkReminders, 30000);
+        checkPin();
+        
+        // Botão adicionar categoria
+        document.getElementById('add-category-btn')?.addEventListener('click', addCategory);
+        
+        setTimeout(() => {
+            checkReminders();
+        }, 5000);
+        
+        // Solicitar permissão de notificação
+        if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+            setTimeout(() => Notification.requestPermission(), 3000);
+        }
+        
+        showToast('✅ App carregado! Categorias personalizáveis disponíveis');
+    }
+    
+    init();
+</script>
+</body>
+</html>
